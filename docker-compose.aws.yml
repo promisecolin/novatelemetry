@@ -1,0 +1,12 @@
+services:
+  otel-collector:
+    image: public.ecr.aws/aws-observability/aws-otel-collector:latest
+    environment:
+      - AWS_REGION=us-east-1
+      - AWS_LOCAL_MODE=false
+    volumes:
+      - ./otel-collector-config.aws.yaml:/etc/otel-collector-config.yaml
+
+  telemetry-generator:
+    environment:
+      - AWS_REGION=us-east-1

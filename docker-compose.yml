@@ -1,0 +1,32 @@
+services:
+  telemetry-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novatelemetry_generator
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - OTEL_SERVICE_NAME=NovaTelemetry
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - AWS_REGION=us-east-1
+    restart: unless-stopped
+    depends_on:
+      otel-collector:
+        condition: service_started
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel_collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    environment:
+      - AWS_REGION=us-east-1
+      - AWS_LOCAL_MODE=true
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    restart: unless-stopped

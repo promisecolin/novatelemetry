@@ -1,0 +1,6 @@
+{
+  "name": "NovaTelemetry",
+  "description": "Enterprise Synthetic Telemetry Generator for AWS Cloud-Native Observability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

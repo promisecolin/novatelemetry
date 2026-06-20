@@ -1,0 +1,49 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    send_batch_size: 1024
+    timeout: 1s
+    send_batch_max_size: 2048
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 15
+
+exporters:
+  awsxray:
+    region: ${AWS_REGION}
+    local_mode: false
+
+  awsemf:
+    region: ${AWS_REGION}
+    log_group_name: /aws/novatelemetry/metrics
+    log_stream_name: emf-stream
+    detailed_metrics: true
+
+  awscloudwatchlogs:
+    region: ${AWS_REGION}
+    log_group_name: /aws/novatelemetry/logs
+    log_stream_name: json-telemetry-stream
+    raw_log: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [awsxray]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [awsemf]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [awscloudwatchlogs]
